@@ -3,7 +3,7 @@
 This is a fun visualization project for different algorithms
 using [JavaScript](https://www.w3schools.com/) and [D3.js](https://d3js.org/).
 
-**[Live Demo](https://scttech.github.io/AlgorithmVisualization/)** | **[GitHub Repo](https://github.com/scttech/AlgorithmVisualization)**
+**[Live Demo](https://scttech.github.io/algorithm_visualization/)** 
 
 # Algorithms
 
