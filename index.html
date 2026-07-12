@@ -1,0 +1,81 @@
+<!doctype html>
+<html class="no-js" lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algorithm Visualization</title>
+  <link rel="stylesheet" href="css/style.css">
+  <meta name="description" content="Interactive visualizations of classic algorithms, built with JavaScript and D3.js.">
+
+  <meta property="og:title" content="Algorithm Visualization">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="icon.png">
+  <meta property="og:image:alt" content="Algorithm Visualization logo">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#fafafa">
+</head>
+
+<body>
+
+  <div class="page">
+    <header class="page-header">
+      <h1>Algorithm Visualization</h1>
+      <p>Interactive visualizations of classic algorithms, built with JavaScript and D3.js.</p>
+    </header>
+
+    <main>
+      <h2 class="section-title">Sorting</h2>
+      <ul class="algorithm-list">
+        <li>
+          <a class="algorithm-card" href="./sorting/bubble_sort/index.html">
+            <h2>Bubble Sort</h2>
+            <p>The original visualization — a simple, straightforward implementation.</p>
+          </a>
+        </li>
+        <li>
+          <a class="algorithm-card" href="./sorting/selection_sort/index.html">
+            <h2>Selection Sort</h2>
+            <p>Scans the unsorted remainder for the smallest value each pass and swaps it into place.</p>
+          </a>
+        </li>
+        <li>
+          <a class="algorithm-card" href="./sorting/insertion_sort/index.html">
+            <h2>Insertion Sort</h2>
+            <p>Builds a sorted prefix by walking each new element left until it finds its place.</p>
+          </a>
+        </li>
+        <li>
+          <a class="algorithm-card" href="./sorting/merge_sort/index.html">
+            <h2>Merge Sort</h2>
+            <p>Splits the list in half, sorts each half, then merges them back together in O(n log n).</p>
+          </a>
+        </li>
+        <li>
+          <a class="algorithm-card" href="./sorting/quick_sort/index.html">
+            <h2>Quick Sort</h2>
+            <p>Partitions the list around a pivot and recurses into each side.</p>
+          </a>
+        </li>
+      </ul>
+
+      <h2 class="section-title">Search</h2>
+      <ul class="algorithm-list">
+        <li>
+          <a class="algorithm-card" href="./search/sequential_search/index.html">
+            <h2>Sequential Search</h2>
+            <p>Scans the list from the front, one element at a time, until it finds the target or reaches the end.</p>
+          </a>
+        </li>
+      </ul>
+    </main>
+  </div>
+
+</body>
+
+</html>

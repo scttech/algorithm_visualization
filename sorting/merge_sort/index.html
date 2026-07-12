@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge Sort — Algorithm Visualization</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <p class="breadcrumb"><a href="../../index.html">&larr; All algorithms</a></p>
+        <h1>Merge Sort</h1>
+        <p class="subtitle">Generate a data set, then watch merge sort split the list in half, sort each half, and merge them back together.</p>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <fieldset>
+                <legend>Generate Data</legend>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="numItems">Number of items</label>
+                        <input name="numItems" id="numItems" type="number" placeholder="10" value="10">
+                    </div>
+                    <div class="field">
+                        <label for="minNumber">Minimum number</label>
+                        <input name="minNumber" id="minNumber" type="number" placeholder="0" value="0"/>
+                    </div>
+                    <div class="field">
+                        <label for="maxNumber">Maximum number</label>
+                        <input name="maxNumber" id="maxNumber" type="number" placeholder="100" value="100"/>
+                    </div>
+                </div>
+                <div class="button-row">
+                    <button class="btn" onclick="generateRandomData()">Random Data</button>
+                    <button class="btn" onclick="generateBestCase()">Best Case</button>
+                    <button class="btn" onclick="generateWorstCase()">Worst Case</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Controls</legend>
+                <div class="field">
+                    <label for="delay">Delay <span id="delayValue" class="delay-value">750 ms</span></label>
+                    <input name="delay" id="delay" type="range" min="0" max="10000" value="750" oninput="updateDelayValue(this.value)">
+                </div>
+            </fieldset>
+
+            <div class="button-row sort-buttons">
+                <button class="btn btn-primary" id="mergeSort" onclick="sortUsingMergeSort()">Run Merge Sort</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Visualization</h2>
+            <algorithm-bar-chart id="viz"></algorithm-bar-chart>
+        </section>
+    </main>
+
+    <section class="card">
+        <h2 class="card-title">Results</h2>
+        <algorithm-results-chart id="results"></algorithm-results-chart>
+    </section>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="../../components/algorithm-viz.js"></script>
+<script src="./js/index.js"></script>
+<script src="./js/merge_sort_core.js"></script>
+<script src="./js/merge_sort.js"></script>
+</body>
+</html>
