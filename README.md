@@ -16,4 +16,8 @@ using [JavaScript](https://www.w3schools.com/) and [D3.js](https://d3js.org/).
 
 ## Search
 * [Sequential Search](https://github.com/scttech/AlgorithmVisualization/tree/master/search/sequential_search/README.md) Implementation of the Sequential (Linear) Search algorithm.
+* [Binary Search](https://github.com/scttech/AlgorithmVisualization/tree/master/search/binary_search/README.md) Implementation of the Binary Search algorithm.
+* [Jump Search](https://github.com/scttech/AlgorithmVisualization/tree/master/search/jump_search/README.md) Implementation of the Jump Search algorithm.
+* [Interpolation Search](https://github.com/scttech/AlgorithmVisualization/tree/master/search/interpolation_search/README.md) Implementation of the Interpolation Search algorithm.
+* [Exponential Search](https://github.com/scttech/AlgorithmVisualization/tree/master/search/exponential_search/README.md) Implementation of the Exponential Search algorithm.
 

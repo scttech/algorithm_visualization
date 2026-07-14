@@ -23,6 +23,7 @@ const BAR_CHART_STYLE = `
     display: block;
   }
   .viz-container {
+    position: relative;
     display: flex;
     justify-content: center;
     background: var(--color-bg);
@@ -51,6 +52,39 @@ const BAR_CHART_STYLE = `
     font-size: 12px;
     fill: var(--color-text-muted);
   }
+  .warning-overlay {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: .8rem;
+    line-height: 1.4;
+    z-index: 5;
+  }
+  .warning-overlay[hidden] {
+    display: none;
+  }
+  .warning-overlay .warning-message {
+    flex: 1;
+  }
+  .warning-overlay .warning-dismiss {
+    appearance: none;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 0 2px;
+  }
 `;
 
 class AlgorithmBarChart extends HTMLElement {
@@ -64,6 +98,10 @@ class AlgorithmBarChart extends HTMLElement {
       <style>${BAR_CHART_STYLE}</style>
       <div class="viz-container">
         <svg class="main-viz"></svg>
+        <div class="warning-overlay" hidden>
+          <span class="warning-message"></span>
+          <button class="warning-dismiss" type="button" aria-label="Dismiss warning">&times;</button>
+        </div>
       </div>
       <p class="stat">Comparison count: <span class="comparison-count">0</span></p>
       <p class="stat status-line" hidden>Result: <span class="status-text"></span></p>
@@ -72,6 +110,9 @@ class AlgorithmBarChart extends HTMLElement {
     this._comparisonCountEl = root.querySelector(".comparison-count");
     this._statusLineEl = root.querySelector(".status-line");
     this._statusTextEl = root.querySelector(".status-text");
+    this._warningEl = root.querySelector(".warning-overlay");
+    this._warningTextEl = root.querySelector(".warning-message");
+    root.querySelector(".warning-dismiss").addEventListener("click", () => this.clearWarning());
 
     const margin = {top: 20, right: 30, bottom: 40, left: 40};
     this._margin = margin;
@@ -146,7 +187,27 @@ class AlgorithmBarChart extends HTMLElement {
     this.comparisonCount = 0;
     this._statusTextEl.textContent = "";
     this._statusLineEl.hidden = true;
-    this._g.selectAll("rect").attr("fill", "steelblue");
+    this._g.selectAll("rect").attr("fill", "steelblue").attr("opacity", 1);
+    this.clearWarning();
+  }
+
+  /** Shows a dismissible banner over the chart, e.g. to flag a violated precondition. */
+  warn(message) {
+    this._warningTextEl.textContent = message;
+    this._warningEl.hidden = false;
+  }
+
+  clearWarning() {
+    this._warningEl.hidden = true;
+  }
+
+  /**
+   * Dims every bar outside [low, high], e.g. to show the portion of the list
+   * a range-narrowing search (binary/jump/exponential search) has eliminated.
+   */
+  setActiveRange(low, high) {
+    this._g.selectAll("rect")
+      .attr("opacity", (_d, i) => (i < low || i > high) ? 0.25 : 1);
   }
 
   /** Highlights one or two bars (by index) while a comparison is examined. */
@@ -206,6 +267,8 @@ class AlgorithmBarChart extends HTMLElement {
   }
 
   _render() {
+    this.clearWarning();
+
     this._x.domain(this._data.map((_, i) => i));
     this._y.domain([0, d3.max(this._data) || 0]).nice();
 
