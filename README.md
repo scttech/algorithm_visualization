@@ -21,3 +21,9 @@ using [JavaScript](https://www.w3schools.com/) and [D3.js](https://d3js.org/).
 * [Interpolation Search](https://github.com/scttech/AlgorithmVisualization/tree/master/search/interpolation_search/README.md) Implementation of the Interpolation Search algorithm.
 * [Exponential Search](https://github.com/scttech/AlgorithmVisualization/tree/master/search/exponential_search/README.md) Implementation of the Exponential Search algorithm.
 
+## Trees
+* [Binary Search Tree](https://github.com/scttech/AlgorithmVisualization/tree/master/trees/binary_search_tree/README.md) Implementation of Binary Search Tree insert and search.
+* [Tree Traversals](https://github.com/scttech/AlgorithmVisualization/tree/master/trees/tree_traversals/README.md) Implementation of pre-order, in-order, post-order, and level-order traversal.
+* [AVL Tree](https://github.com/scttech/AlgorithmVisualization/tree/master/trees/avl_tree/README.md) Implementation of the self-balancing AVL Tree insert (with rotations).
+* [Binary Heap](https://github.com/scttech/AlgorithmVisualization/tree/master/trees/binary_heap/README.md) Implementation of Binary Heap insert and extract-root (min-heap/max-heap).
+

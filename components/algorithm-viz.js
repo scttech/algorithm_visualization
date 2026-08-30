@@ -477,5 +477,295 @@ class AlgorithmResultsChart extends HTMLElement {
   }
 }
 
+const TREE_NODE_RADIUS = 20;
+const TREE_NODE_DX = 60;
+const TREE_NODE_DY = 74;
+
+const TREE_CHART_STYLE = `
+  :host {
+    display: block;
+  }
+  .viz-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+  .viz-container svg {
+    max-width: 100%;
+    height: auto;
+  }
+  .stat {
+    margin: 16px 0 0;
+    font-size: .9rem;
+    color: var(--color-text-muted);
+  }
+  .stat span {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .status-line[hidden] {
+    display: none;
+  }
+  .node circle {
+    stroke: var(--color-border);
+    stroke-width: 1.5px;
+  }
+  .node text.value-label {
+    fill: #fff;
+    font-size: 13px;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+  .node text.order-badge {
+    fill: var(--color-text);
+    font-size: 11px;
+    font-weight: 600;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  .empty-message {
+    fill: var(--color-text-muted);
+    font-size: 13px;
+    text-anchor: middle;
+  }
+  .warning-overlay {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: .8rem;
+    line-height: 1.4;
+    z-index: 5;
+  }
+  .warning-overlay[hidden] {
+    display: none;
+  }
+  .warning-overlay .warning-message {
+    flex: 1;
+  }
+  .warning-overlay .warning-dismiss {
+    appearance: none;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 0 2px;
+  }
+`;
+
+/**
+ * <algorithm-tree-chart>
+ *
+ * Renders a binary tree with D3's hierarchy/tree layout. Nodes are plain
+ * objects shaped `{id, value, left, right}` (id must be a stable, unique key
+ * so re-renders after a mutation — an insert, a rotation, a heap sift —
+ * transition existing nodes instead of tearing down the whole tree). Setting
+ * `.data` to `null` renders an empty-tree placeholder.
+ *
+ * The public API intentionally mirrors <algorithm-bar-chart> (reset/warn/
+ * highlight/mark/flash/status/comparisonCount) so wiring scripts feel the
+ * same regardless of which chart a given algorithm page uses.
+ */
+class AlgorithmTreeChart extends HTMLElement {
+  constructor() {
+    super();
+    this._data = null;
+    this._delay = 750;
+
+    const root = this.attachShadow({mode: "open"});
+    root.innerHTML = `
+      <style>${TREE_CHART_STYLE}</style>
+      <div class="viz-container">
+        <svg class="main-viz"></svg>
+        <div class="warning-overlay" hidden>
+          <span class="warning-message"></span>
+          <button class="warning-dismiss" type="button" aria-label="Dismiss warning">&times;</button>
+        </div>
+      </div>
+      <p class="stat">Comparison count: <span class="comparison-count">0</span></p>
+      <p class="stat status-line" hidden>Result: <span class="status-text"></span></p>
+    `;
+
+    this._comparisonCountEl = root.querySelector(".comparison-count");
+    this._statusLineEl = root.querySelector(".status-line");
+    this._statusTextEl = root.querySelector(".status-text");
+    this._warningEl = root.querySelector(".warning-overlay");
+    this._warningTextEl = root.querySelector(".warning-message");
+    root.querySelector(".warning-dismiss").addEventListener("click", () => this.clearWarning());
+
+    this._svg = d3.select(root.querySelector(".main-viz"));
+    this._g = this._svg.append("g");
+    // Separate, permanent groups (rather than appending both kinds of
+    // element straight into this._g) so links always paint underneath
+    // nodes: a link entering on a later render would otherwise land after
+    // — and so on top of — node circles already in the DOM from an
+    // earlier render.
+    this._linksG = this._g.append("g").attr("class", "links");
+    this._nodesG = this._g.append("g").attr("class", "nodes");
+
+    this._render();
+  }
+
+  get data() {
+    return this._data;
+  }
+
+  set data(root) {
+    this._data = root;
+    this._render();
+  }
+
+  get delay() {
+    return this._delay;
+  }
+
+  set delay(ms) {
+    this._delay = ms;
+  }
+
+  set status(text) {
+    this._statusTextEl.textContent = text;
+    this._statusLineEl.hidden = false;
+  }
+
+  get comparisonCount() {
+    return parseInt(this._comparisonCountEl.textContent, 10);
+  }
+
+  set comparisonCount(n) {
+    this._comparisonCountEl.textContent = n.toString();
+  }
+
+  reset() {
+    this.comparisonCount = 0;
+    this._statusTextEl.textContent = "";
+    this._statusLineEl.hidden = true;
+    this._nodesG.selectAll("circle").attr("fill", "steelblue").attr("opacity", 1);
+    this._linksG.selectAll("path.link").attr("opacity", 1);
+    this._nodesG.selectAll("text.order-badge").remove();
+    this.clearWarning();
+  }
+
+  /** Shows a dismissible banner over the chart, e.g. to flag a violated precondition. */
+  warn(message) {
+    this._warningTextEl.textContent = message;
+    this._warningEl.hidden = false;
+  }
+
+  clearWarning() {
+    this._warningEl.hidden = true;
+  }
+
+  /** Highlights one or more nodes (by id) while a comparison is examined. */
+  async highlight(ids, {color = "orange", duration} = {}) {
+    const sel = this._filterNodes(ids).select("circle");
+    sel.attr("fill", color);
+    await this._wait(duration ?? this._delay);
+    sel.attr("fill", "steelblue");
+  }
+
+  /** Persists a color on the given nodes (e.g. a found target or a sorted subtree). */
+  mark(ids, color = "green") {
+    this._filterNodes(ids).select("circle").attr("fill", color);
+  }
+
+  /** Attaches a small persistent badge (e.g. a traversal visit order number) above a node. */
+  markBadge(id, text) {
+    this._filterNodes([id]).select("text.order-badge").text(text);
+  }
+
+  /** Briefly flashes every node a color, e.g. to signal a failed search. */
+  async flash(color = "crimson", duration) {
+    this._nodesG.selectAll("circle").attr("fill", color);
+    await this._wait(Math.min(duration ?? this._delay, 400));
+    this._nodesG.selectAll("circle").attr("fill", "steelblue");
+  }
+
+  _filterNodes(ids) {
+    const set = new Set(ids);
+    return this._nodesG.selectAll("g.node").filter(d => set.has(d.data.id));
+  }
+
+  _wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  _render() {
+    this.clearWarning();
+    this._g.selectAll("text.empty-message").remove();
+
+    if (!this._data) {
+      this._svg.attr("viewBox", "0 0 300 120").attr("width", 300);
+      this._linksG.selectAll("path.link").remove();
+      this._nodesG.selectAll("g.node").remove();
+      this._g.append("text")
+        .attr("class", "empty-message")
+        .attr("x", 150)
+        .attr("y", 60)
+        .text("(empty tree)");
+      return;
+    }
+
+    const hierarchyRoot = d3.hierarchy(this._data, d => [d.left, d.right].filter(Boolean));
+    d3.tree().nodeSize([TREE_NODE_DX, TREE_NODE_DY])(hierarchyRoot);
+
+    let minX = Infinity, maxX = -Infinity, maxY = 0;
+    hierarchyRoot.each(d => {
+      minX = Math.min(minX, d.x);
+      maxX = Math.max(maxX, d.x);
+      maxY = Math.max(maxY, d.y);
+    });
+
+    const width = maxX - minX + TREE_NODE_DX;
+    const height = maxY + TREE_NODE_DY;
+    const offsetX = -minX + TREE_NODE_DX / 2;
+    const offsetY = TREE_NODE_RADIUS + 16;
+
+    this._svg.attr("viewBox", `0 0 ${width} ${height}`).attr("width", Math.max(width, 200));
+    this._g.attr("transform", `translate(${offsetX},${offsetY})`);
+
+    const links = this._linksG.selectAll("path.link").data(hierarchyRoot.links(), d => d.target.data.id);
+    links.exit().remove();
+    links.enter().append("path")
+      .attr("class", "link")
+      .attr("fill", "none")
+      .attr("stroke", "#cbd5e1")
+      .attr("stroke-width", 2)
+      .merge(links)
+      .transition().duration(300)
+      .attr("d", d3.linkVertical().x(d => d.x).y(d => d.y));
+
+    const nodes = this._nodesG.selectAll("g.node").data(hierarchyRoot.descendants(), d => d.data.id);
+    nodes.exit().remove();
+
+    const nodesEnter = nodes.enter().append("g").attr("class", "node")
+      .attr("transform", d => `translate(${d.x},${d.y})`);
+    nodesEnter.append("circle").attr("r", TREE_NODE_RADIUS).attr("fill", "steelblue");
+    nodesEnter.append("text").attr("class", "value-label");
+    nodesEnter.append("text").attr("class", "order-badge").attr("y", -TREE_NODE_RADIUS - 6);
+
+    const merged = nodesEnter.merge(nodes);
+    merged.transition().duration(300).attr("transform", d => `translate(${d.x},${d.y})`);
+    merged.select("text.value-label").text(d => d.data.value);
+  }
+}
+
 customElements.define("algorithm-bar-chart", AlgorithmBarChart);
 customElements.define("algorithm-results-chart", AlgorithmResultsChart);
+customElements.define("algorithm-tree-chart", AlgorithmTreeChart);

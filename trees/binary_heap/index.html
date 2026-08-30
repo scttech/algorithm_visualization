@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Heap — Algorithm Visualization</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <p class="breadcrumb"><a href="../../index.html">&larr; All algorithms</a></p>
+        <h1>Binary Heap</h1>
+        <p class="subtitle">A complete binary tree stored in a plain array — a node at index i has children at 2i+1 and 2i+2. Watch insert "sift up" and extract "sift down" a single root-to-leaf path, in the array and the tree at once.</p>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <fieldset>
+                <legend>Heap Type</legend>
+                <div class="checkbox-field">
+                    <input type="radio" name="heapType" id="minHeap" value="min" checked onchange="onHeapTypeChange()">
+                    <label for="minHeap">Min-heap (smallest at the root)</label>
+                </div>
+                <div class="checkbox-field">
+                    <input type="radio" name="heapType" id="maxHeap" value="max" onchange="onHeapTypeChange()">
+                    <label for="maxHeap">Max-heap (largest at the root)</label>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Build Heap</legend>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="numItems">Number of items</label>
+                        <input name="numItems" id="numItems" type="number" placeholder="10" value="10">
+                    </div>
+                    <div class="field">
+                        <label for="minNumber">Minimum number</label>
+                        <input name="minNumber" id="minNumber" type="number" placeholder="0" value="0"/>
+                    </div>
+                    <div class="field">
+                        <label for="maxNumber">Maximum number</label>
+                        <input name="maxNumber" id="maxNumber" type="number" placeholder="100" value="100"/>
+                    </div>
+                </div>
+                <div class="button-row">
+                    <button class="btn" id="buildHeapBtn" onclick="buildHeap()">Random Heap</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Controls</legend>
+                <div class="field">
+                    <label for="delay">Delay <span id="delayValue" class="delay-value">750 ms</span></label>
+                    <input name="delay" id="delay" type="range" min="0" max="10000" value="750" oninput="updateDelayValue(this.value)">
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Insert</legend>
+                <div class="field">
+                    <label for="insertNumber">Value to insert</label>
+                    <input name="insertNumber" id="insertNumber" type="number" placeholder="45" value="45"/>
+                </div>
+                <div class="button-row sort-buttons">
+                    <button class="btn btn-primary" id="insertBtn" onclick="onInsertClick()">Insert</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Extract</legend>
+                <div class="button-row sort-buttons">
+                    <button class="btn btn-primary" id="extractBtn" onclick="extractRoot()">Extract Root</button>
+                </div>
+            </fieldset>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Array (heap storage)</h2>
+            <algorithm-bar-chart id="arrayViz"></algorithm-bar-chart>
+        </section>
+    </main>
+
+    <section class="card">
+        <h2 class="card-title">Tree View</h2>
+        <algorithm-tree-chart id="viz"></algorithm-tree-chart>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Results</h2>
+        <algorithm-results-chart id="results"></algorithm-results-chart>
+    </section>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="../../components/algorithm-viz.js"></script>
+<script src="./js/index.js"></script>
+<script src="./js/heap_core.js"></script>
+<script src="./js/heap.js"></script>
+</body>
+</html>

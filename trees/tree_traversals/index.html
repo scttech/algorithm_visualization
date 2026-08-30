@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tree Traversals — Algorithm Visualization</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <p class="breadcrumb"><a href="../../index.html">&larr; All algorithms</a></p>
+        <h1>Tree Traversals</h1>
+        <p class="subtitle">Build a tree, then compare the four orders a binary tree can be visited in: pre-order, in-order, post-order, and level-order (breadth-first).</p>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <fieldset>
+                <legend>Build Tree</legend>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="numItems">Number of items</label>
+                        <input name="numItems" id="numItems" type="number" placeholder="10" value="10">
+                    </div>
+                    <div class="field">
+                        <label for="minNumber">Minimum number</label>
+                        <input name="minNumber" id="minNumber" type="number" placeholder="0" value="0"/>
+                    </div>
+                    <div class="field">
+                        <label for="maxNumber">Maximum number</label>
+                        <input name="maxNumber" id="maxNumber" type="number" placeholder="100" value="100"/>
+                    </div>
+                </div>
+                <div class="button-row">
+                    <button class="btn" id="buildTree" onclick="buildTree()">New Random Tree</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Controls</legend>
+                <div class="field">
+                    <label for="delay">Delay <span id="delayValue" class="delay-value">750 ms</span></label>
+                    <input name="delay" id="delay" type="range" min="0" max="10000" value="750" oninput="updateDelayValue(this.value)">
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Traverse</legend>
+                <div class="button-row sort-buttons">
+                    <button class="btn btn-primary" id="preOrder" onclick="runPreOrder()">Pre-order</button>
+                    <button class="btn btn-primary" id="inOrder" onclick="runInOrder()">In-order</button>
+                    <button class="btn btn-primary" id="postOrder" onclick="runPostOrder()">Post-order</button>
+                    <button class="btn btn-primary" id="levelOrder" onclick="runLevelOrder()">Level-order (BFS)</button>
+                </div>
+            </fieldset>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Visualization</h2>
+            <algorithm-tree-chart id="viz"></algorithm-tree-chart>
+            <p class="stat">Visit order: <span id="visitOrder" class="visit-order"></span></p>
+        </section>
+    </main>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="../../components/algorithm-viz.js"></script>
+<script src="./js/index.js"></script>
+<script src="./js/traversal_core.js"></script>
+<script src="./js/traversals.js"></script>
+</body>
+</html>
