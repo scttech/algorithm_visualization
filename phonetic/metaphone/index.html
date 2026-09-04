@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metaphone — Algorithm Visualization</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <p class="breadcrumb"><a href="../../index.html">&larr; All algorithms</a></p>
+        <h1>Metaphone</h1>
+        <p class="subtitle">Encodes a word using context-sensitive spelling rules instead of Soundex's fixed digit table — "PH" sounds like F, a leading "KN" has a silent K, vowels are dropped except at the start. Watch each rule fire, letter by letter.</p>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <fieldset>
+                <legend>Encode</legend>
+                <div class="field">
+                    <label for="wordInput">Word</label>
+                    <input name="wordInput" id="wordInput" type="text" placeholder="Knight" value="Knight"/>
+                </div>
+                <div class="button-row">
+                    <button class="btn" onclick="useRandomExample()">Random Example</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Controls</legend>
+                <div class="field">
+                    <label for="delay">Delay <span id="delayValue" class="delay-value">750 ms</span></label>
+                    <input name="delay" id="delay" type="range" min="0" max="10000" value="750" oninput="updateDelayValue(this.value)">
+                </div>
+            </fieldset>
+
+            <div class="button-row sort-buttons">
+                <button class="btn btn-primary" id="runMetaphone" onclick="runMetaphone()">Run Metaphone</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Visualization</h2>
+            <algorithm-string-chart id="viz"></algorithm-string-chart>
+        </section>
+    </main>
+
+    <section class="card">
+        <h2 class="card-title">Results</h2>
+        <algorithm-results-chart id="results"></algorithm-results-chart>
+    </section>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="../../components/algorithm-viz.js"></script>
+<script src="./js/index.js"></script>
+<script src="./js/metaphone_core.js"></script>
+<script src="./js/metaphone.js"></script>
+</body>
+</html>

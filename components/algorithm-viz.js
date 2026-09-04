@@ -766,6 +766,302 @@ class AlgorithmTreeChart extends HTMLElement {
   }
 }
 
+const STRING_CHART_STYLE = `
+  :host {
+    display: block;
+  }
+  .viz-container {
+    position: relative;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 16px 12px;
+    overflow-x: auto;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0;
+  }
+  .row-label {
+    flex: 0 0 60px;
+    font-size: .75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--color-text-muted);
+  }
+  .tiles {
+    display: flex;
+    gap: 6px;
+    min-height: 40px;
+  }
+  .tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    border-radius: 6px;
+    background: steelblue;
+    color: #fff;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color .2s ease;
+  }
+  .rule-line {
+    min-height: 1.2em;
+    font-size: .85rem;
+    font-style: italic;
+    color: var(--color-text-muted);
+    text-align: center;
+    margin: 4px 0;
+  }
+  .stat {
+    margin: 16px 0 0;
+    font-size: .9rem;
+    color: var(--color-text-muted);
+  }
+  .stat span {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .status-line[hidden] {
+    display: none;
+  }
+  .warning-overlay {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: .8rem;
+    line-height: 1.4;
+    z-index: 5;
+  }
+  .warning-overlay[hidden] {
+    display: none;
+  }
+  .warning-overlay .warning-message {
+    flex: 1;
+  }
+  .warning-overlay .warning-dismiss {
+    appearance: none;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 0 2px;
+  }
+`;
+
+/**
+ * <algorithm-string-chart>
+ *
+ * Visualizes a string-transformation algorithm (a phonetic encoder, in this
+ * project) as two rows of letter tiles: the input word, and the output code
+ * being built up one piece at a time, with a "rule" line in between
+ * describing what the current step is doing. There's no D3 dependency here
+ * — unlike the bar/tree charts, this is plain DOM tiles with a CSS
+ * transition for the highlight fade, since there's no layout math to do.
+ *
+ * The public API mirrors the other charts (reset/warn/status/
+ * comparisonCount) so wiring scripts feel the same; highlight/mark are
+ * split into an *Input and *Output variant since a step typically reads
+ * from one row and writes to the other.
+ */
+class AlgorithmStringChart extends HTMLElement {
+  constructor() {
+    super();
+    this._delay = 750;
+
+    const root = this.attachShadow({mode: "open"});
+    root.innerHTML = `
+      <style>${STRING_CHART_STYLE}</style>
+      <div class="viz-container">
+        <div class="row">
+          <span class="row-label">Input</span>
+          <div class="tiles input-tiles"></div>
+        </div>
+        <p class="rule-line"></p>
+        <div class="row">
+          <span class="row-label">Output</span>
+          <div class="tiles output-tiles"></div>
+        </div>
+        <div class="warning-overlay" hidden>
+          <span class="warning-message"></span>
+          <button class="warning-dismiss" type="button" aria-label="Dismiss warning">&times;</button>
+        </div>
+      </div>
+      <p class="stat">Steps: <span class="comparison-count">0</span></p>
+      <p class="stat status-line" hidden>Result: <span class="status-text"></span></p>
+    `;
+
+    this._inputTilesEl = root.querySelector(".input-tiles");
+    this._outputTilesEl = root.querySelector(".output-tiles");
+    this._ruleLineEl = root.querySelector(".rule-line");
+    this._comparisonCountEl = root.querySelector(".comparison-count");
+    this._statusLineEl = root.querySelector(".status-line");
+    this._statusTextEl = root.querySelector(".status-text");
+    this._warningEl = root.querySelector(".warning-overlay");
+    this._warningTextEl = root.querySelector(".warning-message");
+    root.querySelector(".warning-dismiss").addEventListener("click", () => this.clearWarning());
+  }
+
+  /** Renders the word being encoded, one tile per character, and clears the output row. */
+  set input(word) {
+    this._input = word;
+    this._inputTilesEl.innerHTML = "";
+    for (const char of word) {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.textContent = char;
+      this._inputTilesEl.appendChild(tile);
+    }
+    this._outputTilesEl.innerHTML = "";
+    this._ruleLineEl.textContent = "";
+  }
+
+  get input() {
+    return this._input;
+  }
+
+  get delay() {
+    return this._delay;
+  }
+
+  set delay(ms) {
+    this._delay = ms;
+  }
+
+  set status(text) {
+    this._statusTextEl.textContent = text;
+    this._statusLineEl.hidden = false;
+  }
+
+  get comparisonCount() {
+    return parseInt(this._comparisonCountEl.textContent, 10);
+  }
+
+  set comparisonCount(n) {
+    this._comparisonCountEl.textContent = n.toString();
+  }
+
+  /** Describes what the current step is doing, e.g. "M -> 5" or "vowel, skipped". */
+  setRule(text) {
+    this._ruleLineEl.textContent = text;
+  }
+
+  reset() {
+    this.comparisonCount = 0;
+    this._statusTextEl.textContent = "";
+    this._statusLineEl.hidden = true;
+    this._ruleLineEl.textContent = "";
+    this._outputTilesEl.innerHTML = "";
+    for (const tile of this._inputTilesEl.children) {
+      tile.style.background = "steelblue";
+    }
+    this.clearWarning();
+  }
+
+  warn(message) {
+    this._warningTextEl.textContent = message;
+    this._warningEl.hidden = false;
+  }
+
+  clearWarning() {
+    this._warningEl.hidden = true;
+  }
+
+  /** Highlights one or more input letters (by index) while a rule is examined. */
+  async highlightInput(indices, {color = "orange", duration} = {}) {
+    const tiles = this._tilesAt(this._inputTilesEl, indices);
+    tiles.forEach(t => t.style.background = color);
+    await this._wait(duration ?? this._delay);
+    tiles.forEach(t => t.style.background = "steelblue");
+  }
+
+  /** Persists a color on the given input letters, e.g. gray for a dropped vowel. */
+  markInput(indices, color = "steelblue") {
+    this._tilesAt(this._inputTilesEl, indices).forEach(t => t.style.background = color);
+  }
+
+  /**
+   * Replaces a span of input tiles with a new (possibly different-length)
+   * span of letters — e.g. a whole-word rewrite rule like NYSIIS's leading
+   * "KN" -> "NN", or a suffix "IE" -> "Y" that shortens the word by one
+   * letter. Briefly flashes the new tiles so the rewrite is visible.
+   */
+  async spliceInput(start, deleteCount, newChars, {color = "orange", duration} = {}) {
+    const tiles = [...this._inputTilesEl.children];
+    for (let k = 0; k < deleteCount; k++) {
+      tiles[start + k]?.remove();
+    }
+    const anchor = this._inputTilesEl.children[start] || null;
+    const inserted = [];
+    for (const ch of newChars) {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.textContent = ch;
+      tile.style.background = color;
+      this._inputTilesEl.insertBefore(tile, anchor);
+      inserted.push(tile);
+    }
+    await this._wait(duration ?? this._delay);
+    inserted.forEach(t => t.style.background = "steelblue");
+  }
+
+  /** Appends one tile (a digit or letter) to the output code, returning its index. */
+  appendOutput(char, color = "steelblue") {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.textContent = char;
+    tile.style.background = color;
+    this._outputTilesEl.appendChild(tile);
+    return this._outputTilesEl.children.length - 1;
+  }
+
+  /** Persists a color on the given output tiles, e.g. green once the code is final. */
+  markOutput(indices, color = "green") {
+    this._tilesAt(this._outputTilesEl, indices).forEach(t => t.style.background = color);
+  }
+
+  /** Removes every output tile, e.g. to rebuild the row once a cleanup pass replaces it. */
+  clearOutput() {
+    this._outputTilesEl.innerHTML = "";
+  }
+
+  /** Briefly flashes every input tile a color, e.g. to signal an invalid/empty word. */
+  async flash(color = "crimson", duration) {
+    const tiles = [...this._inputTilesEl.children];
+    tiles.forEach(t => t.style.background = color);
+    await this._wait(Math.min(duration ?? this._delay, 400));
+    tiles.forEach(t => t.style.background = "steelblue");
+  }
+
+  _tilesAt(container, indices) {
+    const set = new Set(indices);
+    return [...container.children].filter((_t, i) => set.has(i));
+  }
+
+  _wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+}
+
 customElements.define("algorithm-bar-chart", AlgorithmBarChart);
 customElements.define("algorithm-results-chart", AlgorithmResultsChart);
 customElements.define("algorithm-tree-chart", AlgorithmTreeChart);
+customElements.define("algorithm-string-chart", AlgorithmStringChart);

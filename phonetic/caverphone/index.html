@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caverphone — Algorithm Visualization</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <p class="breadcrumb"><a href="../../index.html">&larr; All algorithms</a></p>
+        <h1>Caverphone</h1>
+        <p class="subtitle">A fixed pipeline of 58 whole-word substitution rules, applied in strict order regardless of word length — including hard-coded fixes for English's stubborn exceptions like "rough" and "enough". Watch the word reshape itself each time a rule actually matches.</p>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <fieldset>
+                <legend>Encode</legend>
+                <div class="field">
+                    <label for="wordInput">Word</label>
+                    <input name="wordInput" id="wordInput" type="text" placeholder="Robert" value="Robert"/>
+                </div>
+                <div class="button-row">
+                    <button class="btn" onclick="useRandomExample()">Random Example</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Controls</legend>
+                <div class="field">
+                    <label for="delay">Delay <span id="delayValue" class="delay-value">750 ms</span></label>
+                    <input name="delay" id="delay" type="range" min="0" max="10000" value="750" oninput="updateDelayValue(this.value)">
+                </div>
+            </fieldset>
+
+            <div class="button-row sort-buttons">
+                <button class="btn btn-primary" id="runCaverphone" onclick="runCaverphone()">Run Caverphone</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Visualization</h2>
+            <algorithm-string-chart id="viz"></algorithm-string-chart>
+        </section>
+    </main>
+</div>
+
+<script src="../../components/algorithm-viz.js"></script>
+<script src="./js/index.js"></script>
+<script src="./js/caverphone_core.js"></script>
+<script src="./js/caverphone.js"></script>
+</body>
+</html>

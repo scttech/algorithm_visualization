@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soundex — Algorithm Visualization</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <p class="breadcrumb"><a href="../../index.html">&larr; All algorithms</a></p>
+        <h1>Soundex</h1>
+        <p class="subtitle">Encodes a word into a 4-character code — one letter plus three digits — so that similar-sounding words collapse to the same code. Watch each letter get mapped to a digit, dropped as a duplicate, or skipped as a vowel.</p>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <fieldset>
+                <legend>Encode</legend>
+                <div class="field">
+                    <label for="wordInput">Word</label>
+                    <input name="wordInput" id="wordInput" type="text" placeholder="Robert" value="Robert"/>
+                </div>
+                <div class="button-row">
+                    <button class="btn" onclick="useRandomExample()">Random Example</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Controls</legend>
+                <div class="field">
+                    <label for="delay">Delay <span id="delayValue" class="delay-value">750 ms</span></label>
+                    <input name="delay" id="delay" type="range" min="0" max="10000" value="750" oninput="updateDelayValue(this.value)">
+                </div>
+            </fieldset>
+
+            <div class="button-row sort-buttons">
+                <button class="btn btn-primary" id="runSoundex" onclick="runSoundex()">Run Soundex</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Visualization</h2>
+            <algorithm-string-chart id="viz"></algorithm-string-chart>
+        </section>
+    </main>
+
+    <section class="card">
+        <h2 class="card-title">Results</h2>
+        <algorithm-results-chart id="results"></algorithm-results-chart>
+    </section>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="../../components/algorithm-viz.js"></script>
+<script src="./js/index.js"></script>
+<script src="./js/soundex_core.js"></script>
+<script src="./js/soundex.js"></script>
+</body>
+</html>

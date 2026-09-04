@@ -27,3 +27,9 @@ using [JavaScript](https://www.w3schools.com/) and [D3.js](https://d3js.org/).
 * [AVL Tree](https://github.com/scttech/AlgorithmVisualization/tree/master/trees/avl_tree/README.md) Implementation of the self-balancing AVL Tree insert (with rotations).
 * [Binary Heap](https://github.com/scttech/AlgorithmVisualization/tree/master/trees/binary_heap/README.md) Implementation of Binary Heap insert and extract-root (min-heap/max-heap).
 
+## Phonetic
+* [Soundex](https://github.com/scttech/AlgorithmVisualization/tree/master/phonetic/soundex/README.md) Implementation of the Soundex phonetic algorithm.
+* [Metaphone](https://github.com/scttech/AlgorithmVisualization/tree/master/phonetic/metaphone/README.md) Implementation of a simplified Metaphone phonetic algorithm.
+* [NYSIIS](https://github.com/scttech/AlgorithmVisualization/tree/master/phonetic/nysiis/README.md) Implementation of the NYSIIS phonetic algorithm.
+* [Caverphone](https://github.com/scttech/AlgorithmVisualization/tree/master/phonetic/caverphone/README.md) Implementation of the Caverphone 2.0 phonetic algorithm.
+
