@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosine Similarity — Algorithm Visualization</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <p class="breadcrumb"><a href="../../index.html">&larr; All algorithms</a></p>
+        <h1>Cosine Similarity</h1>
+        <p class="subtitle">Turns each word into a vector of character n-gram frequencies, then scores similarity as the cosine of the angle between those two vectors. Watch the shared vocabulary build up as a grouped bar chart, term by term.</p>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <fieldset>
+                <legend>Compare</legend>
+                <div class="field">
+                    <label for="wordA">Word A</label>
+                    <input name="wordA" id="wordA" type="text" placeholder="night" value="night"/>
+                </div>
+                <div class="field">
+                    <label for="wordB">Word B</label>
+                    <input name="wordB" id="wordB" type="text" placeholder="nacht" value="nacht"/>
+                </div>
+                <div class="field">
+                    <label for="ngramSize">N-gram size</label>
+                    <select name="ngramSize" id="ngramSize">
+                        <option value="1">1 (single characters)</option>
+                        <option value="2" selected>2 (bigrams)</option>
+                        <option value="3">3 (trigrams)</option>
+                    </select>
+                </div>
+                <div class="button-row">
+                    <button class="btn" onclick="useRandomExample()">Random Example</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Controls</legend>
+                <div class="field">
+                    <label for="delay">Delay <span id="delayValue" class="delay-value">750 ms</span></label>
+                    <input name="delay" id="delay" type="range" min="0" max="10000" value="750" oninput="updateDelayValue(this.value)">
+                </div>
+            </fieldset>
+
+            <div class="button-row sort-buttons">
+                <button class="btn btn-primary" id="runCosineSimilarity" onclick="runCosineSimilarity()">Run Cosine Similarity</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Visualization</h2>
+            <algorithm-vector-chart id="viz"></algorithm-vector-chart>
+            <p class="legend-note">Each group is one n-gram; the blue bar is its count in Word A, the orange bar its count in Word B. A green ring means the n-gram appears in both words and contributes to the dot product; a dimmed group means it appears in only one.</p>
+        </section>
+    </main>
+
+    <section class="card">
+        <h2 class="card-title">Results</h2>
+        <algorithm-results-chart id="results"></algorithm-results-chart>
+    </section>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="../../components/algorithm-viz.js"></script>
+<script src="./js/index.js"></script>
+<script src="./js/cosine_similarity_core.js"></script>
+<script src="./js/cosine_similarity.js"></script>
+</body>
+</html>

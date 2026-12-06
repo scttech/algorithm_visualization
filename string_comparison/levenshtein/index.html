@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Levenshtein Distance — Algorithm Visualization</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <p class="breadcrumb"><a href="../../index.html">&larr; All algorithms</a></p>
+        <h1>Levenshtein Distance</h1>
+        <p class="subtitle">The minimum number of single-character insertions, deletions, and substitutions needed to turn one word into another. Watch the dynamic-programming table fill in one cell at a time, then trace the cheapest path back through it.</p>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <fieldset>
+                <legend>Compare</legend>
+                <div class="field">
+                    <label for="wordA">Word A</label>
+                    <input name="wordA" id="wordA" type="text" placeholder="kitten" value="kitten"/>
+                </div>
+                <div class="field">
+                    <label for="wordB">Word B</label>
+                    <input name="wordB" id="wordB" type="text" placeholder="sitting" value="sitting"/>
+                </div>
+                <div class="button-row">
+                    <button class="btn" onclick="useRandomExample()">Random Example</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Controls</legend>
+                <div class="field">
+                    <label for="delay">Delay <span id="delayValue" class="delay-value">750 ms</span></label>
+                    <input name="delay" id="delay" type="range" min="0" max="10000" value="750" oninput="updateDelayValue(this.value)">
+                </div>
+            </fieldset>
+
+            <div class="button-row sort-buttons">
+                <button class="btn btn-primary" id="runLevenshtein" onclick="runLevenshtein()">Run Levenshtein</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Visualization</h2>
+            <algorithm-matrix-chart id="viz"></algorithm-matrix-chart>
+            <p class="legend-note">Row = Word A, column = Word B, "ε" = empty prefix. Cell colors while filling: green = free match, orange = substitute/insert/delete. Backtraced path colors: green = match, yellow = substitution, blue = deletion, red = insertion.</p>
+        </section>
+    </main>
+
+    <section class="card">
+        <h2 class="card-title">Results</h2>
+        <algorithm-results-chart id="results"></algorithm-results-chart>
+    </section>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="../../components/algorithm-viz.js"></script>
+<script src="./js/index.js"></script>
+<script src="./js/levenshtein_core.js"></script>
+<script src="./js/levenshtein.js"></script>
+</body>
+</html>

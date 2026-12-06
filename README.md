@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="img/algorithm_visualization.png" alt="Algorithm Visualization" width="600">
+</p>
+
 # Algorithm Visualization
 
 This is a fun visualization project for different algorithms
@@ -32,4 +36,9 @@ using [JavaScript](https://www.w3schools.com/) and [D3.js](https://d3js.org/).
 * [Metaphone](https://github.com/scttech/AlgorithmVisualization/tree/master/phonetic/metaphone/README.md) Implementation of a simplified Metaphone phonetic algorithm.
 * [NYSIIS](https://github.com/scttech/AlgorithmVisualization/tree/master/phonetic/nysiis/README.md) Implementation of the NYSIIS phonetic algorithm.
 * [Caverphone](https://github.com/scttech/AlgorithmVisualization/tree/master/phonetic/caverphone/README.md) Implementation of the Caverphone 2.0 phonetic algorithm.
+
+## String Comparison
+* [Levenshtein Distance](https://github.com/scttech/AlgorithmVisualization/tree/master/string_comparison/levenshtein/README.md) Implementation of the Levenshtein edit-distance algorithm.
+* [Jaro-Winkler Similarity](https://github.com/scttech/AlgorithmVisualization/tree/master/string_comparison/jaro_winkler/README.md) Implementation of the Jaro-Winkler string similarity algorithm.
+* [Cosine Similarity](https://github.com/scttech/AlgorithmVisualization/tree/master/string_comparison/cosine_similarity/README.md) Implementation of cosine similarity over character n-gram vectors.
 

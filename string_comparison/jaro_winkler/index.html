@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaro-Winkler Similarity — Algorithm Visualization</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="page">
+    <header class="page-header">
+        <p class="breadcrumb"><a href="../../index.html">&larr; All algorithms</a></p>
+        <h1>Jaro-Winkler Similarity</h1>
+        <p class="subtitle">A 0-to-1 similarity score tuned for short strings like names: characters are matched within a bounded window instead of every pair being compared, matched pairs found out of order count as transpositions, and a shared prefix earns a bonus.</p>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <fieldset>
+                <legend>Compare</legend>
+                <div class="field">
+                    <label for="wordA">Word A</label>
+                    <input name="wordA" id="wordA" type="text" placeholder="MARTHA" value="MARTHA"/>
+                </div>
+                <div class="field">
+                    <label for="wordB">Word B</label>
+                    <input name="wordB" id="wordB" type="text" placeholder="MARHTA" value="MARHTA"/>
+                </div>
+                <div class="button-row">
+                    <button class="btn" onclick="useRandomExample()">Random Example</button>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Controls</legend>
+                <div class="field">
+                    <label for="delay">Delay <span id="delayValue" class="delay-value">750 ms</span></label>
+                    <input name="delay" id="delay" type="range" min="0" max="10000" value="750" oninput="updateDelayValue(this.value)">
+                </div>
+            </fieldset>
+
+            <div class="button-row sort-buttons">
+                <button class="btn btn-primary" id="runJaroWinkler" onclick="runJaroWinkler()">Run Jaro-Winkler</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Visualization</h2>
+            <algorithm-dual-string-chart id="viz"></algorithm-dual-string-chart>
+            <p class="legend-note">Matching two letters gives them a shared number badge. Gray = no match found in the window. Purple = a matched pair found out of order (a transposition). A gold ring marks the common prefix once it earns the Winkler bonus.</p>
+        </section>
+    </main>
+
+    <section class="card">
+        <h2 class="card-title">Results</h2>
+        <algorithm-results-chart id="results"></algorithm-results-chart>
+    </section>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="../../components/algorithm-viz.js"></script>
+<script src="./js/index.js"></script>
+<script src="./js/jaro_winkler_core.js"></script>
+<script src="./js/jaro_winkler.js"></script>
+</body>
+</html>
